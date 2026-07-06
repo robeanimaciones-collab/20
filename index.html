@@ -1,0 +1,194 @@
+<script>
+const words=[
+{es:"agua",en:["water"]},
+{es:"hola",en:["hello","hi"]},
+{es:"adiós",en:["goodbye","bye"]},
+{es:"gracias",en:["thank you","thanks"]},
+{es:"café",en:["coffee"]},
+{es:"té",en:["tea"]},
+{es:"leche",en:["milk"]},
+{es:"azúcar",en:["sugar"]},
+{es:"con",en:["with"]},
+{es:"y",en:["and"]},
+{es:"o",en:["or"]},
+{es:"por favor",en:["please"]},
+{es:"bienvenido",en:["welcome"]},
+{es:"nombre",en:["name"]},
+{es:"tú",en:["you"]},
+{es:"mi",en:["my"]},
+{es:"también",en:["too"]},
+{es:"mucho gusto",en:["nice to meet you"]},
+{es:"¿cuál es tu nombre?",en:["what's your name?"]},
+{es:"mi nombre es",en:["my name is"]}
+];
+
+let lives=3;
+let score=0;
+let best=+localStorage.mixRecord||0;
+
+let ronda=0; //0 español->inglés 1 inglés->español
+let indice=0;
+
+let respuestas=[];
+let correcta=true;
+
+r.textContent=best;
+
+const n=t=>t.toLowerCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f¿?¡!.,']/g,"")
+.replace(/\s+/g," ")
+.trim();
+
+function cargarPregunta(){
+
+const item=words[indice];
+
+if(ronda===0){
+mode.textContent="🇲🇽 Español → Inglés";
+w.textContent=item.es;
+respuestas=item.en;
+}else{
+mode.textContent="🇺🇸 English → Español";
+w.textContent=item.en[0];
+respuestas=[item.es];
+}
+
+ans.value="";
+msg.textContent="";
+card.className="card";
+ans.focus();
+btn.disabled=true;
+
+}
+
+function siguientePregunta(){
+
+indice++;
+
+if(indice>=words.length){
+
+indice=0;
+
+if(ronda===0){
+ronda=1;
+}else{
+ronda=0;
+}
+
+}
+
+cargarPregunta();
+
+}
+
+function conf(){
+
+for(let i=0;i<40;i++){
+
+let d=document.createElement("div");
+
+d.className="confetti";
+
+d.style.left=Math.random()*100+"vw";
+d.style.top="-10px";
+d.style.background=`hsl(${Math.random()*360},90%,60%)`;
+
+d.style.animationDelay=Math.random()*.2+"s";
+
+document.body.appendChild(d);
+
+setTimeout(()=>d.remove(),1200);
+
+}
+
+}
+
+function actualizar(){
+
+l.textContent=lives;
+s.textContent=score;
+
+if(score>best){
+
+best=score;
+
+localStorage.mixRecord=best;
+
+r.textContent=best;
+
+}
+
+}
+
+function check(){
+
+card.className="card";
+
+if(respuestas.some(x=>n(x)==n(ans.value))){
+
+score++;
+
+msg.textContent="✅ ¡Correcto!";
+
+card.classList.add("good");
+
+conf();
+
+}else{
+
+lives--;
+
+msg.textContent="❌ Correcto: "+respuestas[0];
+
+card.classList.add("bad");
+
+}
+
+actualizar();
+
+btn.disabled=false;
+
+if(lives<=0){
+
+setTimeout(()=>{
+
+alert("Fin del juego\n\nPuntos: "+score);
+
+lives=3;
+score=0;
+ronda=0;
+indice=0;
+
+actualizar();
+
+cargarPregunta();
+
+},700);
+
+}
+
+}
+
+function next(){
+
+if(lives<=0)return;
+
+siguientePregunta();
+
+}
+
+ans.addEventListener("keydown",e=>{
+
+if(e.key==="Enter" && btn.disabled){
+
+check();
+
+}
+
+});
+
+actualizar();
+
+cargarPregunta();
+</script>
